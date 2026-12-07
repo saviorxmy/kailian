@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#efeae2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="开练" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>开练</title>
+  <style>
+:root {
+  --paper: #efeae2;
+  --ink: #1c1916;
+  --muted: #6f675e;
+  --line: #ddd4c6;
+  --card: #f7f3ec;
+  --accent: #b8431f;
+  --ok: #1e4a38;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  line-height: 1.5;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, .brand, .rest strong, .num {
+  font-family: "Songti SC", "Noto Serif SC", "Songti TC", serif;
+  font-weight: 600;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 8px;
+}
+.brand { font-size: 28px; letter-spacing: -0.04em; }
+nav { display: flex; gap: 18px; color: var(--muted); }
+nav a[aria-current="page"] { color: var(--ink); }
+
+main {
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 12px 0 64px;
+}
+
+.kicker { margin: 18px 0 0; color: var(--muted); letter-spacing: 0.14em; font-size: 13px; }
+h1 { margin: 4px 0 8px; font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.04em; line-height: 1.05; }
+.lede { margin: 0 0 22px; max-width: 36em; color: var(--muted); }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+.choices button, .ghost, .go, .texty {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.choices button[aria-pressed="true"],
+.choices a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+label.field { display: block; margin: 22px 0 8px; color: var(--muted); font-size: 13px; letter-spacing: 0.08em; }
+
+.plan { list-style: none; margin: 8px 0 22px; padding: 0; border-top: 1px solid var(--line); }
+.plan li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.num { font-size: 22px; color: var(--accent); }
+.plan h2, .move-list h2 { margin: 0; font-size: 22px; }
+.plan p, .meta { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.swap { border: 0; background: transparent; color: var(--muted); padding: 8px; }
+.swap:hover { color: var(--ink); }
+.fallback { color: var(--accent); }
+
+.go {
+  background: var(--accent);
+  color: #fffaf6;
+  border-color: var(--accent);
+  padding: 12px 22px;
+  font-size: 16px;
+}
+.row-actions { display: flex; gap: 10px; align-items: center; }
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.frame {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.frame svg { width: 100%; height: auto; display: block; }
+.frame figcaption {
+  margin: 0;
+  padding: 10px 12px 12px;
+  font-size: 14px;
+}
+.frame figcaption span { display: block; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
+
+.session-top, .crumb {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.session-top { justify-content: space-between; align-items: baseline; }
+.crumb { justify-content: flex-start; }
+.feel { margin: 0; max-width: 40em; }
+.work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-top: 8px;
+}
+.work label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; }
+.work input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 140px;
+}
+.rest {
+  margin-top: 18px;
+  padding: 8px 0 0;
+}
+.rest p { margin: 0; color: var(--muted); letter-spacing: 0.12em; }
+.rest strong {
+  display: block;
+  font-size: clamp(72px, 12vw, 120px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+}
+.done-list { margin: 12px 0 22px; padding-left: 18px; }
+.done-list li { margin: 8px 0; }
+
+.move-list { display: flex; flex-direction: column; }
+.move-list a {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.thumb { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.thumb svg { width: 100%; height: 72px; }
+.star {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  color: var(--muted);
+  line-height: 1;
+}
+.star[aria-pressed="true"] { color: var(--accent); }
+
+.prose { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 22px; }
+.prose h2 { margin: 0 0 8px; font-size: 16px; color: var(--muted); font-family: inherit; letter-spacing: 0.06em; }
+.prose ol, .prose ul { margin: 0; padding-left: 18px; }
+.prose li { margin: 8px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; font-size: 13px; }
+.search {
+  width: min(420px, 100%);
+  margin: 8px 0 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+.offline {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.offline a {
+  display: inline-block;
+  margin-right: 10px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+@media (max-width: 720px) {
+  .pair, .prose, .plan li { grid-template-columns: 1fr; }
+  .plan li { gap: 4px; }
+  .swap { justify-self: start; padding-left: 0; }
+  nav { gap: 12px; }
+  .move-list a { grid-template-columns: 108px 1fr; }
+  .thumb svg { height: 78px; }
+}
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/">开练</a>
+    <nav>
+      <a href="#/" data-nav="home">今天</a>
+      <a href="#/atlas" data-nav="atlas">图鉴</a>
+      <a href="#/saved" data-nav="saved">收藏</a>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <script>
+const P = (x, y) => ({ x, y });
+
+function mirror(j, depth = { x: -10, y: 5 }) {
+  const f = (p) => ({ x: p.x + depth.x, y: p.y + depth.y });
+  return {
+    sR: f(j.sL), eR: f(j.eL), hR: f(j.hL),
+    hipR: f(j.hipL), kR: f(j.kL), aR: f(j.aL),
+    ...j,
+  };
+}
+
+const FRONT = {
+  head: P(320, 102), neck: P(320, 130),
+  sL: P(276, 148), sR: P(364, 148),
+  hipL: P(298, 234), hipR: P(342, 234),
+  kL: P(292, 304), kR: P(348, 304),
+  aL: P(286, 372), aR: P(354, 372),
+};
+
+function arms(base, eL, hL, eR, hR) {
+  const o = JSON.parse(JSON.stringify(base));
+  o.eL = eL; o.hL = hL; o.eR = eR; o.hR = hR;
+  return o;
+}
+
+const PARTS = [
+  { id: "chest", name: "胸", line: "推，再夹" },
+  { id: "back", name: "背", line: "拉，再铰" },
+  { id: "shoulders", name: "肩", line: "推举和侧平" },
+  { id: "arms", name: "手臂", line: "弯举和下压" },
+  { id: "legs", name: "腿", line: "蹲，再铰" },
+  { id: "core", name: "核心", line: "撑住，再卷" },
+];
+
+const GEARS = [
+  { id: "any", name: "不限" },
+  { id: "body", name: "徒手" },
+  { id: "dumbbell", name: "哑铃" },
+  { id: "barbell", name: "杠铃" },
+  { id: "cable", name: "绳索" },
+];
+
+const PLANS = {
+  chest: ["press", "incline", "fly", "pushup"],
+  back: ["pulldown", "row", "hinge", "row"],
+  shoulders: ["press", "raise", "rear", "face"],
+  arms: ["curl", "curl", "extension", "extension"],
+  legs: ["squat", "hinge", "lunge", "calf"],
+  core: ["brace", "curlup", "raise", "brace"],
+  full: [
+    { slot: "squat", part: "legs" },
+    { slot: "press", part: "chest" },
+    { slot: "row", part: "back" },
+    { slot: "brace", part: "core" },
+  ],
+};
+
+const EXERCISES = [
+  {
+    id: "bench-press", name: "杠铃平板卧推", part: "chest", slot: "press", equipment: "barbell", rank: 1,
+    sets: 4, reps: "6–10 次", rest: 120, muscles: ["胸大肌", "前束", "肱三头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-end" }, scene: "flat-bench", focus: "chest",
+    aLabel: "杠铃落到下胸", bLabel: "手臂推直",
+    cue: "肘大约 45°，前臂垂直于地面。腰可以有一点自然弧，不要为了重量把屁股抬起来。",
+    steps: ["眼睛在杠铃正下方，肩胛后收贴凳。", "吸气放到乳头一线。", "蹬地推起，肘不要猛地锁死。"],
+    mistakes: ["杠铃飘向脸", "腰拱得很高"],
+    poseA: mirror({ head: P(132, 186), neck: P(164, 192), sL: P(206, 202), eL: P(168, 170), hL: P(232, 178), hipL: P(318, 214), kL: P(392, 248), aL: P(448, 368) }),
+    poseB: mirror({ head: P(132, 186), neck: P(164, 192), sL: P(206, 202), eL: P(216, 142), hL: P(230, 80), hipL: P(318, 214), kL: P(392, 248), aL: P(448, 368) }),
+  },
+  {
+    id: "db-bench", name: "哑铃平板卧推", part: "chest", slot: "press", equipment: "dumbbell", rank: 2,
+    sets: 4, reps: "8–12 次", rest: 90, muscles: ["胸大肌", "前束", "肱三头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "flat-bench", focus: "chest",
+    aLabel: "哑铃在胸前", bLabel: "向上推直",
+    cue: "两只哑铃同时下落，肘不要掉到远低于凳面。",
+    steps: ["仰卧，哑铃举到肩的前上方。", "肩胛贴凳，下放时肘在身体侧前。", "向上推直，顶端不必相撞。"],
+    mistakes: ["两只哑铃速度不一致", "下放过深，肩被顶住"],
+    poseA: mirror({ head: P(132, 186), neck: P(164, 192), sL: P(206, 202), eL: P(176, 176), hL: P(214, 160), hipL: P(318, 214), kL: P(392, 248), aL: P(448, 368) }),
+    poseB: mirror({ head: P(132, 186), neck: P(164, 192), sL: P(206, 202), eL: P(214, 140), hL: P(226, 86), hipL: P(318, 214), kL: P(392, 248), aL: P(448, 368) }),
+  },
+  {
+    id: "incline-db", name: "上斜哑铃卧推", part: "chest", slot: "incline", equipment: "dumbbell", rank: 1,
+    sets: 3, reps: "8–12 次", rest: 90, muscles: ["胸上沿", "前束"],
+    view: "side", viewLabel: "从侧面看", front: { x: -0.35, y: -0.94 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "incline-bench", focus: "chest",
+    aLabel: "哑铃在肩前", bLabel: "沿斜上方推起",
+    cue: "凳子大约 30°。再陡就变成推肩了。",
+    steps: ["上斜仰卧，哑铃放在肩前。", "下放时小臂仍大致垂直。", "向斜上方推直。"],
+    mistakes: ["斜度太大", "肘掉到凳面以下很多"],
+    poseA: mirror({ head: P(172, 162), neck: P(198, 186), sL: P(230, 208), eL: P(258, 246), hL: P(214, 168), hipL: P(340, 248), kL: P(430, 236), aL: P(478, 368) }),
+    poseB: mirror({ head: P(172, 162), neck: P(198, 186), sL: P(230, 208), eL: P(214, 156), hL: P(196, 102), hipL: P(340, 248), kL: P(430, 236), aL: P(478, 368) }),
+  },
+  {
+    id: "push-up", name: "俯卧撑", part: "chest", slot: "pushup", equipment: "body", rank: 1,
+    sets: 3, reps: "力竭前留 2 次", rest: 75, muscles: ["胸大肌", "前束", "核心"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: 1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "none" }, scene: "mat", focus: "chest",
+    aLabel: "胸口靠近地面", bLabel: "身体成一条直线",
+    cue: "从头到脚一条直线。手在肩的下方。",
+    steps: ["双手略宽于肩撑地。", "屈肘，胸口向手的位置下降。", "推起，髋不要塌，也不要撅高。"],
+    mistakes: ["塌腰", "头先着地"],
+    poseA: mirror({ head: P(454, 332), neck: P(428, 338), sL: P(392, 348), eL: P(348, 362), hL: P(404, 370), hipL: P(286, 360), kL: P(214, 364), aL: P(156, 368) }),
+    poseB: mirror({ head: P(454, 268), neck: P(428, 278), sL: P(392, 292), eL: P(396, 332), hL: P(404, 370), hipL: P(286, 322), kL: P(214, 344), aL: P(156, 368) }),
+  },
+  {
+    id: "knee-push-up", name: "跪姿俯卧撑", part: "chest", slot: "pushup", equipment: "body", rank: 2,
+    sets: 3, reps: "8–15 次", rest: 60, muscles: ["胸大肌", "前束"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: 1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "none" }, scene: "mat", focus: "chest",
+    aLabel: "胸口下降", bLabel: "手臂推直",
+    cue: "膝盖着地，身体从膝到头仍是一条直线。标准俯卧撑做不动时用这个。",
+    steps: ["膝盖跪在垫上，手在肩下。", "屈肘下降。", "推直手臂。"],
+    mistakes: ["只弯胳膊，髋折成一个角", "塌腰"],
+    poseA: mirror({ head: P(430, 300), neck: P(400, 308), sL: P(360, 322), eL: P(330, 352), hL: P(372, 368), hipL: P(270, 348), kL: P(210, 368), aL: P(160, 340) }),
+    poseB: mirror({ head: P(430, 262), neck: P(400, 274), sL: P(360, 292), eL: P(366, 332), hL: P(372, 368), hipL: P(270, 338), kL: P(210, 368), aL: P(168, 352) }),
+  },
+  {
+    id: "cable-fly", name: "绳索夹胸", part: "chest", slot: "fly", equipment: "cable", rank: 1,
+    sets: 3, reps: "12–15 次", rest: 60, muscles: ["胸大肌"],
+    view: "front", viewLabel: "从正面看", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "dual-cable", left: { x: 58, y: 78 }, right: { x: 582, y: 78 } }, scene: "floor", focus: "chest",
+    aLabel: "双臂打开", bLabel: "在身前交叉",
+    cue: "肘的弯曲角度几乎不变。身体略前倾，用胸口把两只手带到一起。",
+    steps: ["站在龙门架中间，滑轮在肩高或略高。", "手臂微屈，沿弧线向身前夹。", "在腹前稍停，再慢慢打开。"],
+    mistakes: ["用手臂把绳子推出去", "身体跟着晃"],
+    poseA: arms(FRONT, P(236, 176), P(146, 164), P(404, 176), P(494, 164)),
+    poseB: arms(FRONT, P(292, 196), P(338, 228), P(348, 196), P(302, 228)),
+  },
+  {
+    id: "db-fly", name: "哑铃飞鸟", part: "chest", slot: "fly", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "10–15 次", rest: 60, muscles: ["胸大肌"],
+    view: "fly", viewLabel: "从床头看向脚", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "dumbbell" }, scene: "fly-bench", focus: "chest",
+    aLabel: "手臂向两侧打开", bLabel: "在胸前并拢",
+    cue: "这是弧线，不是推举。肘始终微屈，像抱一棵树。",
+    steps: ["仰卧，掌心相对，哑铃在胸上方。", "沿弧线向两侧打开，直到胸口被拉开。", "沿原路夹回。"],
+    mistakes: ["做成卧推，肘屈伸太大", "打开过深"],
+    poseA: {
+      head: P(320, 300), neck: P(320, 268),
+      sL: P(262, 236), eL: P(168, 262), hL: P(72, 248),
+      sR: P(378, 236), eR: P(472, 262), hR: P(568, 248),
+      hipL: P(294, 156), kL: P(304, 108), aL: P(308, 68),
+      hipR: P(346, 156), kR: P(336, 108), aR: P(332, 68),
+    },
+    poseB: {
+      head: P(320, 300), neck: P(320, 268),
+      sL: P(262, 236), eL: P(248, 196), hL: P(292, 176),
+      sR: P(378, 236), eR: P(392, 196), hR: P(348, 176),
+      hipL: P(294, 156), kL: P(304, 108), aL: P(308, 68),
+      hipR: P(346, 156), kR: P(336, 108), aR: P(332, 68),
+    },
+  },
+  {
+    id: "pull-up", name: "引体向上", part: "back", slot: "pulldown", equipment: "body", rank: 2,
+    sets: 4, reps: "5–10 次", rest: 120, muscles: ["背阔肌", "肱二头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 0.2, y: 1 },
+    gear: { type: "pullup" }, scene: "floor", focus: "lats",
+    aLabel: "手臂伸直悬挂", bLabel: "拉到下巴过杠",
+    cue: "先把肩胛沉下去，再屈肘。做不了全程就跳上去，慢慢放下来。",
+    steps: ["正握，略宽于肩。", "沉肩，把肘拉向身体两侧。", "下巴过杠后，控制着放回。"],
+    mistakes: ["靠甩腿", "只拉一半"],
+    poseA: mirror({ head: P(252, 148), neck: P(276, 162), sL: P(300, 176), eL: P(300, 112), hL: P(300, 52), hipL: P(298, 252), kL: P(306, 314), aL: P(302, 370) }),
+    poseB: mirror({ head: P(308, 78), neck: P(300, 100), sL: P(300, 122), eL: P(232, 118), hL: P(300, 52), hipL: P(298, 198), kL: P(306, 268), aL: P(302, 336) }),
+  },
+  {
+    id: "lat-pulldown", name: "高位下拉", part: "back", slot: "pulldown", equipment: "cable", rank: 1,
+    sets: 3, reps: "10–12 次", rest: 75, muscles: ["背阔肌", "肱二头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "cable", anchor: { x: 339, y: 40 } }, scene: "lat", focus: "lats",
+    aLabel: "手臂在头顶伸直", bLabel: "拉到锁骨前",
+    cue: "胸口迎向把手。拉到脖子后面没有必要。",
+    steps: ["坐稳，大腿被挡腿垫轻轻压住。", "沉肩，把肘拉向下、向后。", "横杆收到锁骨前，再控制着送回。"],
+    mistakes: ["身体大幅后仰", "只用手腕勾"],
+    poseA: mirror({ head: P(268, 156), neck: P(286, 176), sL: P(300, 194), eL: P(332, 128), hL: P(324, 78), hipL: P(292, 268), kL: P(360, 304), aL: P(392, 368) }),
+    poseB: mirror({ head: P(268, 156), neck: P(286, 176), sL: P(300, 194), eL: P(246, 176), hL: P(292, 186), hipL: P(292, 268), kL: P(360, 304), aL: P(392, 368) }),
+  },
+  {
+    id: "barbell-row", name: "杠铃俯身划船", part: "back", slot: "row", equipment: "barbell", rank: 1,
+    sets: 4, reps: "8–12 次", rest: 90, muscles: ["背阔肌", "斜方肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0.92, y: 0.38 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-end" }, scene: "floor", focus: "lats",
+    aLabel: "手臂下垂", bLabel: "拉到下腹旁",
+    cue: "躯干角度固定。拉的是肘，不是甩杠铃。",
+    steps: ["屈髋俯身，背打直，膝微屈。", "把肘拉向髋部。", "停一下，再放回。"],
+    mistakes: ["每一下都站起来借力", "圆背"],
+    poseA: mirror({ head: P(430, 150), neck: P(400, 160), sL: P(362, 176), eL: P(376, 226), hL: P(386, 282), hipL: P(246, 214), kL: P(300, 292), aL: P(306, 368) }),
+    poseB: mirror({ head: P(430, 150), neck: P(400, 160), sL: P(362, 176), eL: P(328, 186), hL: P(300, 208), hipL: P(246, 214), kL: P(300, 292), aL: P(306, 368) }),
+  },
+  {
+    id: "db-row", name: "哑铃俯身划船", part: "back", slot: "row", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "8–12 次", rest: 75, muscles: ["背阔肌", "斜方肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0.92, y: 0.38 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "lats",
+    aLabel: "哑铃在身下", bLabel: "拉到髋旁",
+    cue: "单侧时，另一只手撑在凳上。侧面只画出靠近你的那条手臂。",
+    steps: ["俯身，背打直。", "把肘拉向髋部，上臂贴着身体。", "慢慢放回。"],
+    mistakes: ["转肩膀借力", "身体上下晃"],
+    poseA: mirror({ head: P(430, 150), neck: P(400, 160), sL: P(362, 176), eL: P(376, 226), hL: P(386, 282), hipL: P(246, 214), kL: P(300, 292), aL: P(306, 368) }),
+    poseB: mirror({ head: P(430, 150), neck: P(400, 160), sL: P(362, 176), eL: P(328, 186), hL: P(300, 208), hipL: P(246, 214), kL: P(300, 292), aL: P(306, 368) }),
+  },
+  {
+    id: "seated-row", name: "坐姿划船", part: "back", slot: "row", equipment: "cable", rank: 3,
+    sets: 3, reps: "10–12 次", rest: 75, muscles: ["背阔肌", "斜方中下束"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "cable", anchor: { x: 520, y: 214 } }, scene: "row", focus: "lats",
+    aLabel: "手臂向前伸直", bLabel: "拉到腹部",
+    cue: "拉的时候胸口打开。送回去时让肩胛滑开，不要只是伸胳膊。",
+    steps: ["坐直，脚踩踏板，膝微屈。", "把肘拉向身体两侧。", "停顿后慢慢伸直。"],
+    mistakes: ["用腰向后甩", "肩耸到耳朵旁边"],
+    poseA: mirror({ head: P(214, 150), neck: P(236, 172), sL: P(262, 190), eL: P(352, 204), hL: P(444, 206), hipL: P(228, 262), kL: P(330, 286), aL: P(430, 312) }),
+    poseB: mirror({ head: P(214, 150), neck: P(236, 172), sL: P(262, 190), eL: P(236, 178), hL: P(278, 214), hipL: P(228, 262), kL: P(330, 286), aL: P(430, 312) }),
+  },
+  {
+    id: "deadlift", name: "传统硬拉", part: "back", slot: "hinge", equipment: "barbell", rank: 1,
+    sets: 4, reps: "3–6 次", rest: 150, muscles: ["竖脊肌", "臀", "腘绳"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-end" }, scene: "floor", focus: "back",
+    aLabel: "杠铃贴近小腿", bLabel: "髋和膝同时伸直",
+    cue: "杠铃贴着腿走。先把背拉紧，再把地面蹬开。第一次练不要上太重。",
+    steps: ["杠铃在脚中部正上方。", "屈髋屈膝握住，背保持平直。", "站直时不要把腰向后折。"],
+    mistakes: ["杠铃离腿很远", "站直后猛地挺腰"],
+    poseA: mirror({ head: P(392, 156), neck: P(368, 168), sL: P(340, 184), eL: P(352, 262), hL: P(358, 338), hipL: P(248, 228), kL: P(318, 292), aL: P(304, 368) }),
+    poseB: mirror({ head: P(292, 64), neck: P(294, 94), sL: P(304, 114), eL: P(326, 168), hL: P(336, 222), hipL: P(298, 202), kL: P(314, 284), aL: P(308, 368) }),
+  },
+  {
+    id: "db-hinge", name: "哑铃罗马尼亚硬拉", part: "back", slot: "hinge", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "8–10 次", rest: 90, muscles: ["腘绳", "臀", "竖脊肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "hamstrings",
+    aLabel: "站直", bLabel: "髋后移，哑铃到膝下",
+    cue: "膝只微屈并保持这个角度。感觉大腿后侧被拉长，再站起来。",
+    steps: ["哑铃贴在大腿前。", "髋向后推，背打直下降。", "用臀部把髋送回。"],
+    mistakes: ["蹲下去变成深蹲", "背拱起来"],
+    poseA: mirror({ head: P(300, 64), neck: P(300, 94), sL: P(308, 114), eL: P(328, 166), hL: P(340, 222), hipL: P(302, 202), kL: P(318, 286), aL: P(310, 368) }),
+    poseB: mirror({ head: P(412, 148), neck: P(386, 158), sL: P(352, 172), eL: P(366, 220), hL: P(376, 276), hipL: P(246, 206), kL: P(300, 276), aL: P(310, 368) }),
+  },
+  {
+    id: "db-press", name: "哑铃推举", part: "shoulders", slot: "press", equipment: "dumbbell", rank: 1,
+    sets: 4, reps: "6–10 次", rest: 90, muscles: ["前束", "中束", "肱三头"],
+    view: "front", viewLabel: "从正面看", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "shoulders",
+    aLabel: "哑铃在肩侧", bLabel: "推到肩的正上方",
+    cue: "肋骨不要向前翻。推起后哑铃在肩的上方，不必在头顶相碰。",
+    steps: ["哑铃举到肩侧，掌心向前。", "腹部收紧，向上推。", "慢慢放回肩侧。"],
+    mistakes: ["腰过度后仰", "推到一半就停"],
+    poseA: arms(FRONT, P(242, 186), P(286, 154), P(398, 186), P(354, 154)),
+    poseB: arms(FRONT, P(292, 92), P(274, 40), P(348, 92), P(366, 40)),
+  },
+  {
+    id: "lateral-raise", name: "侧平举", part: "shoulders", slot: "raise", equipment: "dumbbell", rank: 1,
+    sets: 3, reps: "12–20 次", rest: 60, muscles: ["三角肌中束"],
+    view: "front", viewLabel: "从正面看", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "shoulders",
+    aLabel: "哑铃在身侧", bLabel: "举到肩高",
+    cue: "肘微屈，举到肩高就够。小拇指一侧可以略高一点。",
+    steps: ["哑铃放在身侧。", "肩先沉住，再向两侧抬。", "慢慢放回，不要甩。"],
+    mistakes: ["甩起来", "举过肩膀，斜方肌接过去"],
+    poseA: arms(FRONT, P(248, 206), P(240, 262), P(392, 206), P(400, 262)),
+    poseB: arms(FRONT, P(228, 154), P(162, 136), P(412, 154), P(478, 136)),
+  },
+  {
+    id: "rear-fly", name: "俯身反向飞鸟", part: "shoulders", slot: "rear", equipment: "dumbbell", rank: 1,
+    sets: 3, reps: "12–15 次", rest: 60, muscles: ["后束", "斜方中下束"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0.92, y: 0.38 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "shoulders",
+    aLabel: "手臂在身下", bLabel: "抬到和背同高",
+    cue: "躯干接近水平。上臂向侧后方抬，直到和背差不多高。侧面看，是一条手臂抬起来。",
+    steps: ["俯身，背打直，膝微屈。", "肘微屈，把上臂抬到和背同高。", "停一下再放下。"],
+    mistakes: ["身体上下晃", "只是把哑铃向后甩"],
+    poseA: mirror({ head: P(430, 148), neck: P(400, 158), sL: P(362, 174), eL: P(376, 228), hL: P(388, 286), hipL: P(246, 212), kL: P(300, 292), aL: P(306, 368) }),
+    poseB: mirror({ head: P(430, 148), neck: P(400, 158), sL: P(362, 174), eL: P(328, 132), hL: P(292, 88), hipL: P(246, 212), kL: P(300, 292), aL: P(306, 368) }),
+  },
+  {
+    id: "face-pull", name: "面拉", part: "shoulders", slot: "face", equipment: "cable", rank: 1,
+    sets: 3, reps: "12–15 次", rest: 60, muscles: ["后束", "肩外旋"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "cable", anchor: { x: 500, y: 132 } }, scene: "floor", focus: "shoulders",
+    aLabel: "手臂向前伸", bLabel: "拉到脸侧，肘打开",
+    cue: "结束时手在耳朵旁边，肘高于手。",
+    steps: ["滑轮调到脸的高度。", "把绳子拉向鼻梁，同时肘向外打开。", "稍停再送回。"],
+    mistakes: ["肘垂着，做成普通划船", "只用手腕拉到眼前"],
+    poseA: mirror({ head: P(250, 118), neck: P(268, 140), sL: P(286, 158), eL: P(360, 150), hL: P(440, 140), hipL: P(286, 230), kL: P(300, 300), aL: P(304, 368) }),
+    poseB: mirror({ head: P(250, 118), neck: P(268, 140), sL: P(286, 158), eL: P(300, 108), hL: P(262, 132), hipL: P(286, 230), kL: P(300, 300), aL: P(304, 368) }),
+  },
+  {
+    id: "db-curl", name: "哑铃弯举", part: "arms", slot: "curl", equipment: "dumbbell", rank: 1,
+    sets: 3, reps: "8–12 次", rest: 60, muscles: ["肱二头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "biceps",
+    aLabel: "手臂在身侧伸直", bLabel: "弯到肩前",
+    cue: "上臂贴着身体，只让前臂转动。",
+    steps: ["站直，掌心向前。", "肘贴在身侧。", "弯到肩前，再慢慢放回。"],
+    mistakes: ["用腰前后甩", "肘越抬越靠前"],
+    poseA: mirror({ head: P(286, 70), neck: P(292, 98), sL: P(304, 118), eL: P(312, 176), hL: P(338, 244), hipL: P(300, 214), kL: P(312, 292), aL: P(308, 368) }),
+    poseB: mirror({ head: P(286, 70), neck: P(292, 98), sL: P(304, 118), eL: P(312, 176), hL: P(352, 124), hipL: P(300, 214), kL: P(312, 292), aL: P(308, 368) }),
+  },
+  {
+    id: "hammer", name: "锤式弯举", part: "arms", slot: "curl", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "10–12 次", rest: 60, muscles: ["肱肌", "肱二头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "hammer" }, scene: "floor", focus: "biceps",
+    aLabel: "哑铃在身侧", bLabel: "弯到肩前",
+    cue: "掌心相对，像握锤子。拇指朝上。",
+    steps: ["双手各持一只哑铃。", "肘贴身侧，拇指始终朝上。", "弯向肩前，再慢慢放回。"],
+    mistakes: ["手腕向内折", "身体左右晃"],
+    poseA: mirror({ head: P(286, 70), neck: P(292, 98), sL: P(304, 118), eL: P(318, 178), hL: P(336, 246), hipL: P(300, 214), kL: P(312, 292), aL: P(308, 368) }),
+    poseB: mirror({ head: P(286, 70), neck: P(292, 98), sL: P(304, 118), eL: P(318, 178), hL: P(360, 132), hipL: P(300, 214), kL: P(312, 292), aL: P(308, 368) }),
+  },
+  {
+    id: "pushdown", name: "绳索下压", part: "arms", slot: "extension", equipment: "cable", rank: 1,
+    sets: 3, reps: "10–15 次", rest: 60, muscles: ["肱三头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "cable", anchor: { x: 470, y: 48 } }, scene: "floor", focus: "triceps",
+    aLabel: "前臂在胸前", bLabel: "压到手臂伸直",
+    cue: "肘固定在身侧。伸直时再收紧一下，但不要把肩压下去。",
+    steps: ["面对高位滑轮。", "上臂贴住身体。", "只伸前臂，压到大腿旁。"],
+    mistakes: ["肘跟着前后飘", "用身体下压借力"],
+    poseA: mirror({ head: P(276, 72), neck: P(286, 100), sL: P(300, 120), eL: P(318, 176), hL: P(372, 176), hipL: P(298, 214), kL: P(310, 292), aL: P(306, 368) }),
+    poseB: mirror({ head: P(276, 72), neck: P(286, 100), sL: P(300, 120), eL: P(318, 176), hL: P(332, 252), hipL: P(298, 214), kL: P(310, 292), aL: P(306, 368) }),
+  },
+  {
+    id: "skull", name: "仰卧臂屈伸", part: "arms", slot: "extension", equipment: "barbell", rank: 2,
+    sets: 3, reps: "8–12 次", rest: 75, muscles: ["肱三头"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-end" }, scene: "flat-bench", focus: "triceps",
+    aLabel: "杠铃靠近额头", bLabel: "前臂推直",
+    cue: "上臂尽量竖直，只让前臂折叠。",
+    steps: ["仰卧，杠铃在肩的正上方。", "屈肘，把杠铃向额头上方放低。", "伸直前臂，回到肩上方。"],
+    mistakes: ["上臂倒向头后", "肘向外翻开"],
+    poseA: mirror({ head: P(138, 186), neck: P(168, 192), sL: P(208, 204), eL: P(226, 132), hL: P(190, 164), hipL: P(320, 216), kL: P(396, 250), aL: P(450, 368) }),
+    poseB: mirror({ head: P(138, 186), neck: P(168, 192), sL: P(208, 204), eL: P(226, 132), hL: P(242, 78), hipL: P(320, 216), kL: P(396, 250), aL: P(450, 368) }),
+  },
+  {
+    id: "squat", name: "杠铃深蹲", part: "legs", slot: "squat", equipment: "barbell", rank: 1,
+    sets: 4, reps: "5–8 次", rest: 150, muscles: ["股四头", "臀"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-back" }, scene: "floor", focus: "quads",
+    aLabel: "站直，杠在上背", bLabel: "蹲到大腿接近水平",
+    cue: "髋向后坐，膝顺着脚尖向前。全脚掌踩住。",
+    steps: ["杠铃放在斜方肌上，不要压在颈椎。", "同时屈髋屈膝下蹲。", "整脚蹬地站起。"],
+    mistakes: ["膝盖大幅度内扣", "脚跟抬起"],
+    poseA: mirror({ head: P(292, 60), neck: P(294, 88), sL: P(306, 108), eL: P(250, 150), hL: P(278, 98), hipL: P(300, 200), kL: P(316, 284), aL: P(312, 368) }),
+    poseB: mirror({ head: P(246, 128), neck: P(252, 152), sL: P(268, 170), eL: P(206, 196), hL: P(244, 156), hipL: P(206, 246), kL: P(336, 292), aL: P(316, 368) }),
+  },
+  {
+    id: "goblet", name: "高脚杯深蹲", part: "legs", slot: "squat", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "8–12 次", rest: 90, muscles: ["股四头", "臀"],
+    view: "front", viewLabel: "从正面看", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "goblet" }, scene: "floor", focus: "quads",
+    aLabel: "哑铃在胸前", bLabel: "蹲下，膝向外",
+    cue: "正面能看清膝盖方向。下蹲时两膝顺着脚尖分开，不要向内倒。",
+    steps: ["双手托住哑铃一端，贴在胸前。", "髋向后坐，同时屈膝。", "站起时脚掌蹬地。"],
+    mistakes: ["膝盖内扣", "只弯腰，髋没有坐下"],
+    poseA: arms(FRONT, P(250, 176), P(300, 168), P(390, 176), P(340, 168)),
+    poseB: {
+      head: P(320, 150), neck: P(320, 176),
+      sL: P(276, 194), eL: P(250, 214), hL: P(300, 206),
+      sR: P(364, 194), eR: P(390, 214), hR: P(340, 206),
+      hipL: P(300, 268), kL: P(246, 312), aL: P(268, 372),
+      hipR: P(340, 268), kR: P(394, 312), aR: P(372, 372),
+    },
+  },
+  {
+    id: "air-squat", name: "徒手深蹲", part: "legs", slot: "squat", equipment: "body", rank: 3,
+    sets: 3, reps: "10–15 次", rest: 60, muscles: ["股四头", "臀"],
+    view: "front", viewLabel: "从正面看", front: { x: 0, y: 1 }, footDir: { x: 0, y: 1 },
+    gear: { type: "none" }, scene: "floor", focus: "quads",
+    aLabel: "手臂在前，站直", bLabel: "蹲下，膝向外",
+    cue: "手臂向前平举帮助平衡。膝盖顺着脚尖。",
+    steps: ["双脚约与肩同宽。", "髋向后坐，同时屈膝。", "站起时胸口抬起。"],
+    mistakes: ["膝盖内扣", "脚跟抬起"],
+    poseA: arms(FRONT, P(230, 160), P(200, 150), P(410, 160), P(440, 150)),
+    poseB: {
+      head: P(320, 150), neck: P(320, 176),
+      sL: P(276, 194), eL: P(230, 188), hL: P(190, 176),
+      sR: P(364, 194), eR: P(410, 188), hR: P(450, 176),
+      hipL: P(300, 268), kL: P(246, 312), aL: P(268, 372),
+      hipR: P(340, 268), kR: P(394, 312), aR: P(372, 372),
+    },
+  },
+  {
+    id: "rdl", name: "罗马尼亚硬拉", part: "legs", slot: "hinge", equipment: "barbell", rank: 1,
+    sets: 3, reps: "8–10 次", rest: 90, muscles: ["腘绳", "臀"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "bar-end" }, scene: "floor", focus: "hamstrings",
+    aLabel: "杠在大腿前", bLabel: "髋后移，杠到膝下",
+    cue: "膝微屈并固定。下降时杠铃贴着腿。",
+    steps: ["站直，杠铃贴在大腿前。", "髋向后推，背打直下降。", "用臀部把身体拉直。"],
+    mistakes: ["蹲下去", "杠铃离腿很远"],
+    poseA: mirror({ head: P(300, 64), neck: P(300, 94), sL: P(308, 114), eL: P(328, 166), hL: P(340, 222), hipL: P(302, 202), kL: P(318, 286), aL: P(310, 368) }),
+    poseB: mirror({ head: P(412, 148), neck: P(386, 158), sL: P(352, 172), eL: P(366, 220), hL: P(376, 276), hipL: P(246, 206), kL: P(300, 276), aL: P(310, 368) }),
+  },
+  {
+    id: "db-rdl", name: "哑铃罗马尼亚硬拉", part: "legs", slot: "hinge", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "8–10 次", rest: 90, muscles: ["腘绳", "臀"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 },
+    gear: { type: "dumbbell" }, scene: "floor", focus: "hamstrings",
+    aLabel: "哑铃在大腿前", bLabel: "髋后移",
+    cue: "和杠铃版同一条轨迹。哑铃贴着腿下降。",
+    steps: ["站直，哑铃在大腿前。", "髋向后推。", "站直时夹紧臀部。"],
+    mistakes: ["变成深蹲", "圆背"],
+    poseA: mirror({ head: P(300, 64), neck: P(300, 94), sL: P(308, 114), eL: P(328, 166), hL: P(340, 222), hipL: P(302, 202), kL: P(318, 286), aL: P(310, 368) }),
+    poseB: mirror({ head: P(412, 148), neck: P(386, 158), sL: P(352, 172), eL: P(366, 220), hL: P(376, 276), hipL: P(246, 206), kL: P(300, 276), aL: P(310, 368) }),
+  },
+  {
+    id: "lunge", name: "反向弓步", part: "legs", slot: "lunge", equipment: "body", rank: 1,
+    sets: 3, reps: "8–12 次 / 侧", rest: 60, muscles: ["股四头", "臀"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 }, limbs: "both",
+    gear: { type: "none" }, scene: "floor", focus: "quads",
+    aLabel: "前后脚站好", bLabel: "后膝下降",
+    cue: "重心在前脚。后膝朝向地面，前膝顺着脚尖。",
+    steps: ["一脚向后迈出。", "两膝同时弯曲，后膝下降。", "前脚蹬回站直，再换边。"],
+    mistakes: ["前膝向内倒", "身体前扑，只用脚尖撑"],
+    poseA: {
+      head: P(330, 70), neck: P(328, 98),
+      sL: P(338, 116), eL: P(360, 168), hL: P(368, 220),
+      sR: P(320, 122), eR: P(300, 172), hR: P(292, 224),
+      hipL: P(336, 206), kL: P(360, 280), aL: P(372, 368),
+      hipR: P(318, 210), kR: P(270, 300), aR: P(230, 368),
+    },
+    poseB: {
+      head: P(336, 130), neck: P(334, 156),
+      sL: P(344, 174), eL: P(366, 220), hL: P(374, 268),
+      sR: P(326, 178), eR: P(304, 222), hR: P(296, 270),
+      hipL: P(346, 250), kL: P(400, 312), aL: P(372, 368),
+      hipR: P(324, 254), kR: P(270, 330), aR: P(230, 368),
+    },
+  },
+  {
+    id: "db-lunge", name: "哑铃弓步", part: "legs", slot: "lunge", equipment: "dumbbell", rank: 2,
+    sets: 3, reps: "8–12 次 / 侧", rest: 75, muscles: ["股四头", "臀"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 }, limbs: "both",
+    gear: { type: "dumbbell" }, scene: "floor", focus: "quads",
+    aLabel: "哑铃在身侧", bLabel: "后膝下降",
+    cue: "哑铃垂在身侧，躯干保持接近直立。",
+    steps: ["双手持哑铃。", "向后迈步下蹲。", "前脚蹬回。"],
+    mistakes: ["前膝内扣", "上身往前扑"],
+    poseA: {
+      head: P(330, 70), neck: P(328, 98),
+      sL: P(338, 116), eL: P(360, 168), hL: P(368, 220),
+      sR: P(320, 122), eR: P(300, 172), hR: P(292, 224),
+      hipL: P(336, 206), kL: P(360, 280), aL: P(372, 368),
+      hipR: P(318, 210), kR: P(270, 300), aR: P(230, 368),
+    },
+    poseB: {
+      head: P(336, 130), neck: P(334, 156),
+      sL: P(344, 174), eL: P(366, 220), hL: P(374, 268),
+      sR: P(326, 178), eR: P(304, 222), hR: P(296, 270),
+      hipL: P(346, 250), kL: P(400, 312), aL: P(372, 368),
+      hipR: P(324, 254), kR: P(270, 330), aR: P(230, 368),
+    },
+  },
+  {
+    id: "bridge", name: "臀桥", part: "legs", slot: "lunge", equipment: "body", rank: 3,
+    sets: 3, reps: "10–15 次", rest: 45, muscles: ["臀", "腘绳"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "none" }, scene: "mat", focus: "glutes",
+    aLabel: "髋放在垫上", bLabel: "髋推到肩膝成一条线",
+    cue: "推到最高时夹紧臀部，肋骨不要翻起来。在家没有器械时，用它代替弓步也可以。",
+    steps: ["仰卧，脚踩地，膝弯曲。", "把髋向上推，直到肩、髋、膝接近一条直线。", "停一秒，再慢慢放下。"],
+    mistakes: ["用腰挺，不是用臀推", "推得太高，肋骨离开地面"],
+    poseA: mirror({ head: P(140, 300), neck: P(168, 308), sL: P(196, 318), eL: P(170, 300), hL: P(150, 280), hipL: P(300, 330), kL: P(390, 280), aL: P(450, 360) }),
+    poseB: mirror({ head: P(140, 300), neck: P(168, 308), sL: P(200, 300), eL: P(176, 286), hL: P(154, 270), hipL: P(310, 236), kL: P(400, 250), aL: P(460, 360) }),
+  },
+  {
+    id: "calf", name: "站姿提踵", part: "legs", slot: "calf", equipment: "body", rank: 1,
+    sets: 4, reps: "10–15 次", rest: 45, muscles: ["小腿"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 1, y: 0 }, feet: "pivot",
+    gear: { type: "none" }, scene: "step", focus: "calves",
+    aLabel: "脚跟放低", bLabel: "脚跟抬到最高",
+    cue: "前脚掌踩在台阶边缘。底部停一下，再把脚跟尽量抬高。",
+    steps: ["前脚掌踩实，脚跟悬空。", "身体站直，膝几乎不弯。", "抬到最高，停一秒。"],
+    mistakes: ["靠弹震", "身体前倾，用膝盖帮忙"],
+    poseA: mirror({ head: P(300, 78), neck: P(300, 106), sL: P(306, 124), eL: P(330, 172), hL: P(338, 222), hipL: P(300, 206), kL: P(308, 286), aL: P(314, 360) }),
+    poseB: mirror({ head: P(300, 50), neck: P(300, 78), sL: P(306, 96), eL: P(330, 144), hL: P(338, 194), hipL: P(300, 178), kL: P(308, 258), aL: P(314, 332) }),
+  },
+  {
+    id: "dead-bug", name: "死虫", part: "core", slot: "brace", equipment: "body", rank: 1,
+    sets: 3, reps: "8 次 / 侧", rest: 40, muscles: ["腹横肌", "腹直肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 }, limbs: "both",
+    gear: { type: "none" }, scene: "mat", focus: "core",
+    aLabel: "手脚都在空中", bLabel: "对侧手脚伸远",
+    cue: "下背始终贴住垫子。腰一拱起来，就缩小伸出的幅度。",
+    steps: ["仰卧，手臂指向天花板，髋膝弯到大约 90°。", "腰轻轻压向垫子。", "一侧手臂和对侧腿同时伸远，再换边。"],
+    mistakes: ["下背离开垫子", "伸得太快"],
+    poseA: {
+      head: P(168, 206), neck: P(194, 210),
+      sL: P(220, 216), eL: P(248, 176), hL: P(268, 146),
+      sR: P(228, 226), eR: P(256, 186), hR: P(276, 156),
+      hipL: P(318, 230), kL: P(358, 184), aL: P(338, 150),
+      hipR: P(326, 240), kR: P(366, 194), aR: P(346, 160),
+    },
+    poseB: {
+      head: P(168, 206), neck: P(194, 210),
+      sL: P(220, 216), eL: P(186, 176), hL: P(146, 158),
+      sR: P(228, 226), eR: P(256, 186), hR: P(276, 156),
+      hipL: P(318, 230), kL: P(358, 184), aL: P(338, 150),
+      hipR: P(326, 240), kR: P(430, 214), aR: P(508, 220),
+    },
+  },
+  {
+    id: "plank", name: "平板支撑", part: "core", slot: "brace", equipment: "body", rank: 2,
+    sets: 3, reps: "20–40 秒", rest: 40, muscles: ["腹横肌", "腹直肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: 1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "none" }, scene: "mat", focus: "core",
+    aLabel: "准备撑起", bLabel: "肩、髋、踝一条直线",
+    cue: "这是保持，不是上下晃。肩在肘的正上方。",
+    steps: ["前臂撑地，肘在肩下。", "收紧腹部和臀部。", "保持自然呼吸，到时间再放下。"],
+    mistakes: ["塌腰", "屁股抬得很高"],
+    poseA: mirror({ head: P(456, 320), neck: P(430, 328), sL: P(392, 340), eL: P(392, 366), hL: P(444, 370), hipL: P(286, 360), kL: P(214, 366), aL: P(156, 368) }),
+    poseB: mirror({ head: P(456, 286), neck: P(430, 294), sL: P(392, 304), eL: P(392, 358), hL: P(444, 366), hipL: P(286, 328), kL: P(214, 348), aL: P(156, 366) }),
+  },
+  {
+    id: "crunch", name: "仰卧卷腹", part: "core", slot: "curlup", equipment: "body", rank: 1,
+    sets: 3, reps: "12–20 次", rest: 40, muscles: ["腹直肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 0, y: -1 }, footDir: { x: 1, y: 0 },
+    gear: { type: "none" }, scene: "mat", focus: "core",
+    aLabel: "肩胛贴住垫子", bLabel: "肩胛抬离垫子",
+    cue: "只把肩胛卷起来。不要用手拽脖子。",
+    steps: ["仰卧，膝弯曲，脚踩地。", "呼气，肋骨向骨盆卷。", "在顶部停一下，再慢慢放下。"],
+    mistakes: ["用手把脖子拉起来", "整个背都甩起来"],
+    poseA: mirror({ head: P(176, 204), neck: P(202, 210), sL: P(228, 216), eL: P(252, 196), hL: P(286, 214), hipL: P(328, 228), kL: P(400, 176), aL: P(438, 368) }),
+    poseB: mirror({ head: P(214, 168), neck: P(236, 184), sL: P(258, 196), eL: P(276, 176), hL: P(304, 198), hipL: P(328, 228), kL: P(400, 176), aL: P(438, 368) }),
+  },
+  {
+    id: "leg-raise", name: "悬垂举腿", part: "core", slot: "raise", equipment: "body", rank: 1,
+    sets: 3, reps: "8–12 次", rest: 60, muscles: ["腹直肌"],
+    view: "side", viewLabel: "从侧面看", front: { x: 1, y: 0 }, footDir: { x: 0.3, y: 1 },
+    gear: { type: "pullup" }, scene: "floor", focus: "core",
+    aLabel: "身体自然悬挂", bLabel: "膝盖抬向胸口",
+    cue: "先做屈膝版本。抬腿时骨盆微微卷起，不要只靠甩。",
+    steps: ["挂在单杠上，肩下沉。", "把膝盖向胸口抬。", "控制着放回，不要前后荡。"],
+    mistakes: ["靠甩荡", "肩完全松掉"],
+    poseA: mirror({ head: P(274, 116), neck: P(286, 134), sL: P(300, 154), eL: P(334, 110), hL: P(300, 52), hipL: P(298, 236), kL: P(318, 300), aL: P(328, 364) }),
+    poseB: mirror({ head: P(274, 116), neck: P(286, 134), sL: P(300, 154), eL: P(334, 110), hL: P(300, 52), hipL: P(292, 228), kL: P(368, 196), aL: P(348, 252) }),
+  },
+];
+
+window.KAI = { PARTS, GEARS, PLANS, EXERCISES };
+
+</script>
+  <script>
+(function () {
+  const SKIN = "#e4b894";
+  const SHIRT = "#2a3140";
+  const SHORTS = "#1c1916";
+  const SHOE = "#2a241f";
+  const METAL = "#8e959c";
+  const PLATE = "#3c434a";
+  const INK = "#1c1916";
+  const MARK = "#b8431f";
+
+  const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+  const mul = (a, s) => ({ x: a.x * s, y: a.y * s });
+  const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const norm = (a) => {
+    const l = Math.hypot(a.x, a.y) || 1;
+    return { x: a.x / l, y: a.y / l };
+  };
+  const line = (a, b, w, color) =>
+    `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+  function lerp(a, b, t) {
+    const keys = ["head", "neck", "sL", "eL", "hL", "sR", "eR", "hR", "hipL", "kL", "aL", "hipR", "kR", "aR"];
+    const o = {};
+    keys.forEach((k) => { o[k] = mix(a[k], b[k], t); });
+    return o;
+  }
+
+  function both(ex) {
+    return ex.view === "front" || ex.view === "back" || ex.view === "fly" || ex.limbs === "both";
+  }
+
+  function torsoSide(p, front) {
+    const f = norm(front);
+    const n = p.neck, h = p.hipL, s = p.sL;
+    const chest = add(mix(s, h, 0.3), mul(f, 20));
+    const belly = add(mix(s, h, 0.58), mul(f, 16));
+    const hipF = add(h, mul(f, 12));
+    const hipB = add(h, mul(f, -13));
+    const backL = add(mix(s, h, 0.55), mul(f, -14));
+    const backU = add(mix(n, s, 0.45), mul(f, -11));
+    const neckF = add(n, mul(f, 8));
+    const neckB = add(n, mul(f, -8));
+    return `M ${neckF.x.toFixed(1)} ${neckF.y.toFixed(1)} Q ${chest.x.toFixed(1)} ${chest.y.toFixed(1)} ${belly.x.toFixed(1)} ${belly.y.toFixed(1)} L ${hipF.x.toFixed(1)} ${hipF.y.toFixed(1)} L ${hipB.x.toFixed(1)} ${hipB.y.toFixed(1)} L ${backL.x.toFixed(1)} ${backL.y.toFixed(1)} L ${backU.x.toFixed(1)} ${backU.y.toFixed(1)} L ${neckB.x.toFixed(1)} ${neckB.y.toFixed(1)} Z`;
+  }
+
+  function torsoFront(p) {
+    const mid = (p.hipL.x + p.hipR.x) / 2;
+    return `M ${p.sL.x.toFixed(1)} ${p.sL.y.toFixed(1)} Q ${p.neck.x.toFixed(1)} ${(p.neck.y + 10).toFixed(1)} ${p.sR.x.toFixed(1)} ${p.sR.y.toFixed(1)} L ${(p.hipR.x + 8).toFixed(1)} ${p.hipR.y.toFixed(1)} Q ${mid.toFixed(1)} ${(p.hipL.y + 16).toFixed(1)} ${(p.hipL.x - 8).toFixed(1)} ${p.hipL.y.toFixed(1)} Z`;
+  }
+
+  function focusAt(p, ex) {
+    const f = norm(ex.front || { x: 1, y: 0 });
+    if (ex.view === "front" || ex.view === "back" || ex.view === "fly") {
+      const chest = mix(mix(p.sL, p.sR, 0.5), mix(p.hipL, p.hipR, 0.5), 0.34);
+      if (ex.focus === "shoulders") return mix(p.sL, p.sR, 0.5);
+      if (ex.focus === "core") return mix(mix(p.sL, p.sR, 0.5), mix(p.hipL, p.hipR, 0.5), 0.62);
+      return chest;
+    }
+    const mid = mix(p.sL, p.hipL, 0.36);
+    const map = {
+      chest: add(mid, mul(f, 14)),
+      lats: add(mix(p.sL, p.hipL, 0.42), mul(f, -12)),
+      back: add(mix(p.sL, p.hipL, 0.5), mul(f, -12)),
+      shoulders: add(p.sL, mul(f, 4)),
+      biceps: add(mix(p.sL, p.eL, 0.55), mul(f, 8)),
+      triceps: add(mix(p.sL, p.eL, 0.5), mul(f, -8)),
+      quads: add(mix(p.hipL, p.kL, 0.45), mul(f, 8)),
+      hamstrings: add(mix(p.hipL, p.kL, 0.42), mul(f, -10)),
+      glutes: add(p.hipL, mul(f, -8)),
+      calves: mix(p.kL, p.aL, 0.62),
+      core: add(mix(p.sL, p.hipL, 0.62), mul(f, 10)),
+    };
+    return map[ex.focus] || mid;
+  }
+
+  function person(p, ex) {
+    const f = norm(ex.front || { x: 1, y: 0 });
+    const two = both(ex);
+    let body = "";
+    if (ex.view === "front" || ex.view === "back" || ex.view === "fly") {
+      body += line(p.hipL, p.kL, 15, SKIN);
+      body += line(p.kL, p.aL, 11, SKIN);
+      body += line(p.hipR, p.kR, 15, SKIN);
+      body += line(p.kR, p.aR, 11, SKIN);
+      body += line(p.hipL, mix(p.hipL, p.kL, 0.42), 18, SHORTS);
+      body += line(p.hipR, mix(p.hipR, p.kR, 0.42), 18, SHORTS);
+      body += `<path d="${torsoFront(p)}" fill="${SHIRT}"/>`;
+      body += line(p.sL, p.eL, 12, SKIN);
+      body += line(p.eL, p.hL, 9, SKIN);
+      body += line(p.sR, p.eR, 12, SKIN);
+      body += line(p.eR, p.hR, 9, SKIN);
+    } else {
+      if (two) {
+        body += line(p.hipR, p.kR, 14, "#d2a884");
+        body += line(p.kR, p.aR, 10, "#d2a884");
+        body += line(p.sR, p.eR, 10, "#d2a884");
+        body += line(p.eR, p.hR, 8, "#d2a884");
+      }
+      body += line(p.hipL, p.kL, 16, SKIN);
+      body += line(mix(p.hipL, p.kL, 0.02), mix(p.hipL, p.kL, 0.4), 18, SHORTS);
+      body += line(p.kL, p.aL, 11, SKIN);
+      body += `<path d="${torsoSide(p, f)}" fill="${SHIRT}"/>`;
+      body += line(p.sL, p.eL, 12, SKIN);
+      body += line(p.eL, p.hL, 9, SKIN);
+    }
+    body += line(p.neck, p.head, 10, SKIN);
+    body += `<circle cx="${p.head.x.toFixed(1)}" cy="${p.head.y.toFixed(1)}" r="${ex.view === "fly" ? 26 : 20}" fill="${SKIN}"/>`;
+    if (ex.view === "front" || ex.view === "fly") {
+      body += `<circle cx="${(p.head.x - 6).toFixed(1)}" cy="${(p.head.y - 2).toFixed(1)}" r="2" fill="#5c463c"/>`;
+      body += `<circle cx="${(p.head.x + 6).toFixed(1)}" cy="${(p.head.y - 2).toFixed(1)}" r="2" fill="#5c463c"/>`;
+    } else if (ex.view !== "back") {
+      const nose = add(p.head, mul(f, 13));
+      body += `<circle cx="${nose.x.toFixed(1)}" cy="${nose.y.toFixed(1)}" r="3" fill="#c48b6a"/>`;
+    }
+    const fp = focusAt(p, ex);
+    body += `<circle cx="${fp.x.toFixed(1)}" cy="${fp.y.toFixed(1)}" r="8" fill="${MARK}"/>`;
+    return body;
+  }
+
+  function shoes(p, ex) {
+    const dir = norm(ex.footDir || { x: 1, y: 0 });
+    const one = (ankle) => {
+      if (ex.feet === "pivot") {
+        const toe = { x: ankle.x + 18, y: 376 };
+        const heel = { x: ankle.x - 12, y: Math.min(ankle.y + 6, 372) };
+        return line(toe, ankle, 8, SHOE) + line(ankle, heel, 8, SHOE);
+      }
+      const toe = { x: ankle.x + dir.x * 16, y: ankle.y + 8 };
+      return line(ankle, toe, 8, SHOE);
+    };
+    let out = one(p.aL);
+    if (both(ex)) out += one(p.aR);
+    return out;
+  }
+
+  function hands(p, ex) {
+    const dot = (h) => `<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="6.5" fill="${SKIN}"/>`;
+    let out = dot(p.hL);
+    if (both(ex)) out += dot(p.hR);
+    return out;
+  }
+
+  function barbell(at) {
+    return `<circle cx="${at.x.toFixed(1)}" cy="${at.y.toFixed(1)}" r="22" fill="${PLATE}"/><circle cx="${at.x.toFixed(1)}" cy="${at.y.toFixed(1)}" r="12" fill="#2c3338"/><circle cx="${at.x.toFixed(1)}" cy="${at.y.toFixed(1)}" r="4" fill="#d5dbe0"/>`;
+  }
+
+  function dumbbell(hand, hammer) {
+    const rot = hammer ? 90 : 0;
+    return `<g transform="translate(${hand.x.toFixed(1)} ${hand.y.toFixed(1)}) rotate(${rot})"><rect x="-6" y="-15" width="4" height="30" rx="1" fill="${METAL}"/><rect x="2" y="-15" width="4" height="30" rx="1" fill="${METAL}"/><rect x="-6" y="-3" width="12" height="6" rx="2" fill="#d5dbe0"/></g>`;
+  }
+
+  function gear(p, ex) {
+    const g = ex.gear || { type: "none" };
+    if (g.type === "bar-end" || g.type === "bar-back") {
+      const at = g.type === "bar-back"
+        ? add(mix(p.neck, p.sL, 0.55), mul(norm(ex.front || { x: 1, y: 0 }), -16))
+        : p.hL;
+      return barbell(at);
+    }
+    if (g.type === "dumbbell" || g.type === "hammer") {
+      let out = dumbbell(p.hL, g.type === "hammer");
+      if (ex.view === "front" || ex.view === "back" || ex.view === "fly" || ex.limbs === "both") out += dumbbell(p.hR, g.type === "hammer");
+      return out;
+    }
+    if (g.type === "goblet") {
+      const c = mix(p.hL, p.hR, 0.5);
+      return dumbbell(c, false);
+    }
+    if (g.type === "pullup") {
+      return `<line x1="210" y1="36" x2="210" y2="52" stroke="${METAL}" stroke-width="6"/><line x1="430" y1="36" x2="430" y2="52" stroke="${METAL}" stroke-width="6"/><line x1="190" y1="52" x2="450" y2="52" stroke="#d5dbe0" stroke-width="8" stroke-linecap="round"/>`;
+    }
+    if (g.type === "cable") {
+      const a = g.anchor;
+      return `<line x1="${a.x}" y1="${a.y}" x2="${p.hL.x.toFixed(1)}" y2="${p.hL.y.toFixed(1)}" stroke="${INK}" stroke-width="2"/><circle cx="${a.x}" cy="${a.y}" r="6" fill="#d9e0e6" stroke="${INK}" stroke-width="2"/>`;
+    }
+    if (g.type === "dual-cable") {
+      return `<line x1="${g.left.x}" y1="${g.left.y}" x2="${p.hL.x.toFixed(1)}" y2="${p.hL.y.toFixed(1)}" stroke="${INK}" stroke-width="2"/><line x1="${g.right.x}" y1="${g.right.y}" x2="${p.hR.x.toFixed(1)}" y2="${p.hR.y.toFixed(1)}" stroke="${INK}" stroke-width="2"/><rect x="40" y="70" width="14" height="300" rx="3" fill="#cfc6b8"/><rect x="586" y="70" width="14" height="300" rx="3" fill="#cfc6b8"/>`;
+    }
+    return "";
+  }
+
+  function scene(ex) {
+    const bench = (x1, y1, x2, y2) => `<line x1="${x1 + 28}" y1="${(y1 + y2) / 2}" x2="${x1 + 22}" y2="378" stroke="#b7ad9e" stroke-width="6" stroke-linecap="round"/><line x1="${x2 - 36}" y1="${(y1 + y2) / 2}" x2="${x2 - 30}" y2="378" stroke="#b7ad9e" stroke-width="6" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9bfb0" stroke-width="16" stroke-linecap="round"/>`;
+    if (ex.scene === "flat-bench") return bench(120, 228, 390, 234);
+    if (ex.scene === "incline-bench") return bench(150, 196, 420, 276);
+    if (ex.scene === "mat") return `<rect x="110" y="366" width="420" height="10" rx="5" fill="#ddd4c6"/>`;
+    if (ex.scene === "lat") return `<rect x="330" y="36" width="14" height="250" rx="3" fill="#cfc6b8"/><rect x="230" y="286" width="120" height="14" rx="4" fill="#c9bfb0"/>`;
+    if (ex.scene === "row") return `<rect x="180" y="278" width="90" height="14" rx="4" fill="#c9bfb0"/><line x1="500" y1="250" x2="500" y2="360" stroke="#b7ad9e" stroke-width="8" stroke-linecap="round"/>`;
+    if (ex.scene === "step") return `<rect x="300" y="366" width="78" height="14" rx="3" fill="#cfc6b8"/>`;
+    if (ex.scene === "fly-bench") return `<rect x="246" y="36" width="148" height="330" rx="74" fill="#ddd4c6"/>`;
+    return "";
+  }
+
+  function svg(ex, t) {
+    const pose = lerp(ex.poseA, ex.poseB, t);
+    const floor = ex.view === "fly" ? "" : `<line x1="36" y1="386" x2="604" y2="386" stroke="#d3c9ba" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 640 420" role="img" aria-label="${ex.name}">
+      ${floor}
+      ${scene(ex)}
+      ${person(pose, ex)}
+      ${gear(pose, ex)}
+      ${ex.view === "fly" ? "" : shoes(pose, ex)}
+      ${hands(pose, ex)}
+    </svg>`;
+  }
+
+  window.KaiDraw = { svg };
+})();
+
+</script>
+  <script>
+(function () {
+  const { PARTS, GEARS, PLANS, EXERCISES } = window.KAI;
+  const app = document.getElementById("app");
+  const gearName = Object.fromEntries(GEARS.map((g) => [g.id, g.name]));
+  const partName = Object.fromEntries(PARTS.map((p) => [p.id, p.name]));
+  partName.full = "全身";
+
+  let plan = load("kailian-plan", { part: "chest", gear: "any", picks: {} });
+  let session = load("kailian-session", null);
+  let weights = load("kailian-weight", {});
+  let favs = load("kailian-fav", []);
+  let clock = 0;
+
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+  function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function exercise(id) { return EXERCISES.find((item) => item.id === id); }
+  function stopClock() { if (clock) clearInterval(clock); clock = 0; }
+
+  function options(slot, part, gear) {
+    const all = EXERCISES.filter((item) => item.slot === slot && item.part === part)
+      .sort((a, b) => a.rank - b.rank);
+    if (gear === "any") return { list: all, fallback: false };
+    const matched = all.filter((item) => item.equipment === gear);
+    return matched.length ? { list: matched, fallback: false } : { list: all, fallback: true };
+  }
+
+  function buildPlan() {
+    const spec = PLANS[plan.part];
+    const used = new Set();
+    return spec.map((entry, index) => {
+      const slot = typeof entry === "string" ? entry : entry.slot;
+      const part = typeof entry === "string" ? plan.part : entry.part;
+      const key = `${plan.part}:${plan.gear}:${index}`;
+      const found = options(slot, part, plan.gear);
+      let list = found.list.filter((item) => !used.has(item.id));
+      let fallback = found.fallback;
+      if (!list.length) {
+        list = EXERCISES.filter((item) => item.slot === slot && item.part === part && !used.has(item.id));
+        fallback = true;
+      }
+      const pick = plan.picks[key] || 0;
+      const choice = list[pick % Math.max(list.length, 1)];
+      if (choice) used.add(choice.id);
+      return {
+        key,
+        choice,
+        fallback: Boolean(choice && (fallback || choice.equipment !== plan.gear) && plan.gear !== "any"),
+        count: Math.max(list.length, 1),
+      };
+    });
+  }
+
+  function parse() {
+    const raw = location.hash.replace(/^#\/?/, "");
+    const [name, id] = raw.split("/").filter(Boolean);
+    if (!name) return { name: "home" };
+    return { name, id };
+  }
+
+  function render() {
+    stopClock();
+    const route = parse();
+    document.querySelectorAll("nav a").forEach((link) => {
+      const current = route.name === "move" ? "atlas" : route.name === "session" ? "home" : route.name;
+      link.setAttribute("aria-current", link.dataset.nav === current ? "page" : "false");
+    });
+    if (route.name === "atlas") renderAtlas(route.id);
+    else if (route.name === "move") renderMove(route.id);
+    else if (route.name === "saved") renderSaved();
+    else if (route.name === "session") renderSession();
+    else renderHome();
+  }
+
+  function frames(ex) {
+    return `<div class="pair">
+      <figure class="frame">${window.KaiDraw.svg(ex, 0)}<figcaption><span>起点 · ${esc(ex.viewLabel)}</span>${esc(ex.aLabel)}</figcaption></figure>
+      <figure class="frame">${window.KaiDraw.svg(ex, 1)}<figcaption><span>终点</span>${esc(ex.bLabel)}</figcaption></figure>
+    </div>`;
+  }
+
+  function renderHome() {
+    document.title = "今日训练 · 开练";
+    const items = buildPlan();
+    const days = [{ id: "full", name: "全身" }, ...PARTS];
+    app.innerHTML = `
+      <p class="kicker">${esc(partName[plan.part])} · ${esc(gearName[plan.gear])}</p>
+      <h1>今日训练</h1>
+      <p class="lede">按 01 到 04 的顺序完成。每项可换成同类动作。</p>
+      <label class="field">部位</label>
+      <div class="choices" id="parts">
+        ${days.map((part) => `<button type="button" data-part="${part.id}" aria-pressed="${plan.part === part.id}">${esc(part.name)}</button>`).join("")}
+      </div>
+      <label class="field">器械</label>
+      <div class="choices" id="gears">
+        ${GEARS.map((gear) => `<button type="button" data-gear="${gear.id}" aria-pressed="${plan.gear === gear.id}">${esc(gear.name)}</button>`).join("")}
+      </div>
+      <ol class="plan">
+        ${items.map((item, index) => {
+          const ex = item.choice;
+          if (!ex) return "";
+          const gear = item.fallback
+            ? `<span class="fallback">没有匹配的${esc(gearName[plan.gear])}，用了${esc(gearName[ex.equipment])}</span>`
+            : esc(gearName[ex.equipment]);
+          return `<li>
+            <span class="num">${String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <h2>${esc(ex.name)}</h2>
+              <p>${esc(partName[ex.part])} · ${gear} · ${ex.sets} 组 × ${esc(ex.reps)}</p>
+            </div>
+            <button class="swap" type="button" data-swap="${item.key}" ${item.count < 2 ? "disabled" : ""}>换一个</button>
+          </li>`;
+        }).join("")}
+      </ol>
+      <button class="go" id="start" type="button">开始本节</button>
+      ${offlineNote()}`;
+
+    app.querySelectorAll("[data-part]").forEach((button) => {
+      button.addEventListener("click", () => {
+        plan.part = button.dataset.part;
+        plan.picks = {};
+        save("kailian-plan", plan);
+        render();
+      });
+    });
+    app.querySelectorAll("[data-gear]").forEach((button) => {
+      button.addEventListener("click", () => {
+        plan.gear = button.dataset.gear;
+        plan.picks = {};
+        save("kailian-plan", plan);
+        render();
+      });
+    });
+    app.querySelectorAll("[data-swap]").forEach((button) => {
+      button.addEventListener("click", () => {
+        plan.picks[button.dataset.swap] = (plan.picks[button.dataset.swap] || 0) + 1;
+        save("kailian-plan", plan);
+        render();
+      });
+    });
+    document.getElementById("start").addEventListener("click", () => {
+      session = {
+        part: plan.part,
+        items: items.map((item) => item.choice.id),
+        index: 0,
+        set: 1,
+        phase: "work",
+        restUntil: 0,
+      };
+      save("kailian-session", session);
+      location.hash = "#/session";
+    });
+  }
+
+  function renderSession() {
+    if (!session || !session.items || !session.items.length) {
+      location.hash = "#/";
+      return;
+    }
+    if (session.phase === "done" || session.index >= session.items.length) {
+      renderDone();
+      return;
+    }
+    const ex = exercise(session.items[session.index]);
+    document.title = `${ex.name} · 开练`;
+    const resting = session.phase === "rest";
+    app.innerHTML = `
+      <div class="session-top">
+        <a href="#/">返回今日</a>
+        <span>${session.index + 1} / ${session.items.length}</span>
+        <span>第 ${session.set} 组 / 共 ${ex.sets} 组</span>
+      </div>
+      <p class="kicker">${esc(partName[ex.part])} · ${esc(ex.viewLabel)}</p>
+      <h1>${esc(ex.name)}</h1>
+      <p class="feel">${esc(ex.cue)}</p>
+      ${frames(ex)}
+      ${resting ? `<div class="rest"><p>休息</p><strong id="clock">--</strong><button class="ghost" id="skip" type="button">跳过休息</button></div>` : `
+        <div class="work">
+          <p class="meta">这一组做 ${esc(ex.reps)}</p>
+          ${ex.equipment === "body" ? "" : `<label>重量，公斤<input id="kg" inputmode="decimal" value="${esc(weights[ex.id] || "")}" /></label>`}
+          <button class="go" id="did" type="button">本组完成</button>
+        </div>`}`;
+
+    const kg = document.getElementById("kg");
+    if (kg) {
+      kg.addEventListener("input", () => {
+        weights[ex.id] = kg.value;
+        save("kailian-weight", weights);
+      });
+    }
+    const did = document.getElementById("did");
+    if (did) did.addEventListener("click", completeSet);
+    const skip = document.getElementById("skip");
+    if (skip) skip.addEventListener("click", afterRest);
+    if (resting) tick();
+  }
+
+  function completeSet() {
+    const ex = exercise(session.items[session.index]);
+    const last = session.set >= ex.sets && session.index >= session.items.length - 1;
+    if (last) {
+      session.phase = "done";
+      session.index = session.items.length;
+    } else {
+      session.phase = "rest";
+      session.restUntil = Date.now() + ex.rest * 1000;
+    }
+    save("kailian-session", session);
+    render();
+  }
+
+  function afterRest() {
+    const ex = exercise(session.items[session.index]);
+    if (session.set >= ex.sets) {
+      session.index += 1;
+      session.set = 1;
+    } else {
+      session.set += 1;
+    }
+    session.phase = session.index >= session.items.length ? "done" : "work";
+    save("kailian-session", session);
+    render();
+  }
+
+  function tick() {
+    const node = document.getElementById("clock");
+    const paint = () => {
+      const left = Math.max(0, session.restUntil - Date.now());
+      const total = Math.ceil(left / 1000);
+      const m = Math.floor(total / 60);
+      const s = String(total % 60).padStart(2, "0");
+      if (node) node.textContent = `${m}:${s}`;
+      if (left <= 0) afterRest();
+    };
+    paint();
+    clock = setInterval(paint, 250);
+  }
+
+  function renderDone() {
+    document.title = "本节完成 · 开练";
+    const names = (session.items || []).map((id) => exercise(id)).filter(Boolean);
+    app.innerHTML = `
+      <p class="kicker">${esc(partName[session.part] || "")}</p>
+      <h1>本节完成</h1>
+      <p class="lede">重量已记在这台设备上。</p>
+      <ol class="done-list">
+        ${names.map((ex) => `<li>${esc(ex.name)}${weights[ex.id] ? ` · 上次 ${esc(weights[ex.id])} 公斤` : ""}</li>`).join("")}
+      </ol>
+      <div class="row-actions">
+        <button class="go" id="again" type="button">再做一遍</button>
+        <a class="ghost" href="#/">回今天</a>
+      </div>`;
+    document.getElementById("again").addEventListener("click", () => {
+      session.index = 0;
+      session.set = 1;
+      session.phase = "work";
+      save("kailian-session", session);
+      render();
+    });
+  }
+
+  function renderAtlas(partId) {
+    document.title = "图鉴 · 开练";
+    const list = partId ? EXERCISES.filter((ex) => ex.part === partId) : EXERCISES;
+    app.innerHTML = `
+      <p class="kicker">图鉴</p>
+      <h1>${esc(partId ? partName[partId] : "全部动作")}</h1>
+      <div class="choices">
+        <a class="ghost" href="#/atlas" ${partId ? "" : 'aria-current="page"'}>全部</a>
+        ${PARTS.map((part) => `<a class="ghost" href="#/atlas/${part.id}" ${partId === part.id ? 'aria-current="page"' : ""}>${esc(part.name)}</a>`).join("")}
+      </div>
+      <input class="search" id="find" placeholder="搜索，例如深蹲、背阔" />
+      <div class="move-list" id="list">${list.map(card).join("")}</div>`;
+    const find = document.getElementById("find");
+    const box = document.getElementById("list");
+    find.addEventListener("input", () => {
+      const q = find.value.trim().toLowerCase();
+      const shown = list.filter((ex) => `${ex.name} ${ex.muscles.join(" ")} ${gearName[ex.equipment]}`.toLowerCase().includes(q));
+      box.innerHTML = shown.map(card).join("") || `<p class="lede">没有找到。</p>`;
+    });
+  }
+
+  function card(ex) {
+    return `<a href="#/move/${ex.id}">
+      <div class="thumb">${window.KaiDraw.svg(ex, 1)}</div>
+      <div>
+        <h2>${esc(ex.name)}</h2>
+        <p class="meta">${esc(partName[ex.part])} · ${esc(gearName[ex.equipment])} · ${esc(ex.viewLabel)}</p>
+      </div>
+      <span class="meta">${favs.includes(ex.id) ? "已收藏" : ""}</span>
+    </a>`;
+  }
+
+  function renderMove(id) {
+    const ex = exercise(id);
+    if (!ex) { location.hash = "#/atlas"; return; }
+    document.title = `${ex.name} · 开练`;
+    const on = favs.includes(ex.id);
+    app.innerHTML = `
+      <div class="crumb"><a href="#/atlas/${ex.part}">${esc(partName[ex.part])}</a><span>${esc(gearName[ex.equipment])}</span></div>
+      <div class="session-top">
+        <h1>${esc(ex.name)}</h1>
+        <button class="star" id="fav" type="button" aria-pressed="${on}">${on ? "★" : "☆"}</button>
+      </div>
+      <p class="feel">${esc(ex.cue)}</p>
+      ${frames(ex)}
+      <div class="prose">
+        <section>
+          <h2>怎么做</h2>
+          <ol>${ex.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+        </section>
+        <section>
+          <h2>组数</h2>
+          <p>${ex.sets} 组 × ${esc(ex.reps)}</p>
+          <p class="meta">组间大约 ${ex.rest >= 60 ? Math.round(ex.rest / 60) + " 分钟" : ex.rest + " 秒"}</p>
+          <h2>练到</h2>
+          <div class="chips">${ex.muscles.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
+          <h2>容易做错</h2>
+          <ul>${ex.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+        </section>
+      </div>`;
+    document.getElementById("fav").addEventListener("click", () => {
+      favs = favs.includes(ex.id) ? favs.filter((item) => item !== ex.id) : favs.concat(ex.id);
+      save("kailian-fav", favs);
+      render();
+    });
+  }
+
+  function renderSaved() {
+    document.title = "收藏 · 开练";
+    const list = favs.map(exercise).filter(Boolean);
+    app.innerHTML = `
+      <p class="kicker">本机</p>
+      <h1>收藏的动作</h1>
+      ${list.length ? `<div class="move-list">${list.map(card).join("")}</div>` : `<p class="lede">在图鉴里点星号。收藏保存在这台设备上。</p>`}`;
+  }
+
+  function offlineNote() {
+    const online = location.protocol === "http:" || location.protocol === "https:";
+    if (online) {
+      return `<p class="offline"><a href="/download">下载离线版</a>保存到电脑或手机，断网后直接打开。</p>`;
+    }
+    return `<p class="offline">离线版。重量和收藏保存在这台设备。</p>`;
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+})();
+
+</script>
+</body>
+</html>
