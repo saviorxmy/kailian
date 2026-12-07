@@ -1,4 +1,4 @@
-const CACHE = "kailian-3";
+const CACHE = "kailian-4";
 const BASE = self.registration.scope;
 const FILES = [
   BASE,
@@ -8,7 +8,7 @@ const FILES = [
   BASE + "js/draw.js",
   BASE + "js/app.js",
   BASE + "manifest.webmanifest",
-  BASE + "icon-180.png",
+  BASE + "icon.svg",
 ];
 
 self.addEventListener("install", (event) => {
